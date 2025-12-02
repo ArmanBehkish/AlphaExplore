@@ -1,17 +1,17 @@
 import typer
-from src.utils.logger import logger
+from src.cli.commands.download import download_data
+from src.cli.commands.delete import delete_data
 
 app = typer.Typer()
 
+app.command(name="download-data")(download_data)
+app.command(name="delete-data")(delete_data)
+
 
 @app.command()
-def run_pipeline(name: str, number: int):
-    print(f"Pipeline is running with arguments: {name} and {number}")
-    logger.info("This is the pipeline with logger!")
-
-
-def main():
-    print("Hello from alphaexplore!")
+def version():
+    """Show version information."""
+    typer.echo("AlphaExplore v0.1.0")
 
 
 if __name__ == "__main__":
