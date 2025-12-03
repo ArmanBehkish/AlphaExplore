@@ -39,12 +39,6 @@ def download_data(
         "--end-date",
         help="End date in YYYY-MM-DD format (defaults to today)",
     ),
-    interval: str = typer.Option(
-        "1d",
-        "--interval",
-        "-i",
-        help="Data interval: 1h, 1d, 1wk, 1mo",
-    ),
     save_files: str = typer.Option(
         "yes",
         "--save-files",
@@ -55,7 +49,7 @@ def download_data(
 
     Examples:
         download-data --timeseries "Apple Microsoft" --period 5y
-        download-data --timeseries Apple --start-date 2020-01-01 --interval 1wk
+        download-data --timeseries Apple --start-date 2020-01-01
     """
     timeseries_list = timeseries.split()
 
@@ -67,11 +61,6 @@ def download_data(
 
     if end_date and not start_date and not period:
         logger.error("Cannot provide only --end-date. Must provide --start-date or --period")
-        raise typer.Exit(code=1)
-
-    valid_intervals = ["1h", "1d", "1wk", "1mo"]
-    if interval not in valid_intervals:
-        logger.error(f"Invalid interval: {interval}. Must be one of {valid_intervals}")
         raise typer.Exit(code=1)
 
     available_timeseries = TIMESERIES_CONFIG.get_all_timeseries_names()
@@ -86,7 +75,6 @@ def download_data(
             period=period,
             start_date=start_date,
             end_date=end_date,
-            interval=interval,
         )
     except Exception as e:
         logger.error(f"Invalid configuration: {e}")
@@ -94,7 +82,7 @@ def download_data(
 
     start, end = config.get_date_range()
     logger.info(f"Downloading {len(timeseries_list)} timeseries from {start} to {end}")
-    logger.info(f"Interval: {interval}, Save files: {save}")
+    logger.info(f"Save files: {save}")
 
     by_source = {}
     for ts_name in timeseries_list:

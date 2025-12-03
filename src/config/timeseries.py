@@ -1,7 +1,8 @@
 ### Timeseries configuration - defines available timeseries for download
 
-from pydantic import BaseModel, Field
 from typing import Dict, List, Optional
+
+from pydantic import BaseModel, Field
 
 
 class TimeseriesInfo(BaseModel):
@@ -10,6 +11,9 @@ class TimeseriesInfo(BaseModel):
     name: str
     symbol: Optional[str] = Field(None, description="Symbol/ticker")
     description: Optional[str] = Field(None, description="Asset description")
+    frequency: str = Field(
+        "daily", description="Data frequency (daily, weekly, monthly, quarterly, annual)"
+    )
 
 
 class TimeseriesConfig(BaseModel):
@@ -41,22 +45,68 @@ class TimeseriesConfig(BaseModel):
 TIMESERIES_CONFIG = TimeseriesConfig(
     sources={
         "YF": [
-            TimeseriesInfo(name="Apple", symbol="AAPL", description="Apple Inc. stock price"),
             TimeseriesInfo(
-                name="Microsoft", symbol="MSFT", description="Microsoft Corporation stock price"
+                name="Apple", symbol="AAPL", description="Apple Inc. stock price", frequency="daily"
             ),
-            TimeseriesInfo(name="Google", symbol="GOOGL", description="Alphabet Inc. stock price"),
-            TimeseriesInfo(name="S&P500", symbol="^GSPC", description="S&P 500 Index"),
             TimeseriesInfo(
-                name="DowJones", symbol="^DJI", description="Dow Jones Industrial Average"
+                name="Microsoft",
+                symbol="MSFT",
+                description="Microsoft Corporation stock price",
+                frequency="daily",
+            ),
+            TimeseriesInfo(
+                name="Google",
+                symbol="GOOGL",
+                description="Alphabet Inc. stock price",
+                frequency="daily",
+            ),
+            TimeseriesInfo(
+                name="S&P500", symbol="^GSPC", description="S&P 500 Index", frequency="daily"
+            ),
+            TimeseriesInfo(
+                name="DowJones",
+                symbol="^DJI",
+                description="Dow Jones Industrial Average",
+                frequency="daily",
             ),
         ],
         "FR": [
-            TimeseriesInfo(name="gdp", symbol="GDP", description="US Gross Domestic Product"),
             TimeseriesInfo(
-                name="unemployment", symbol="UNRATE", description="US Unemployment Rate"
+                name="GDP",
+                symbol="GDP",
+                description="US Gross Domestic Product",
+                frequency="quarterly",
             ),
-            TimeseriesInfo(name="inflation", symbol="CPIAUCSL", description="Consumer Price Index"),
+            TimeseriesInfo(
+                name="Treasury10Y",
+                symbol="DGS10",
+                description="10-Year Treasury Constant Maturity Rate",
+                frequency="daily",
+            ),
+            TimeseriesInfo(
+                name="Treasury2Y",
+                symbol="DGS2",
+                description="2-Year Treasury Constant Maturity Rate",
+                frequency="daily",
+            ),
+            TimeseriesInfo(
+                name="Unemployment",
+                symbol="UNRATE",
+                description="US Unemployment Rate",
+                frequency="monthly",
+            ),
+            TimeseriesInfo(
+                name="CPI",
+                symbol="CPIAUCSL",
+                description="Consumer Price Index for All Urban Consumers",
+                frequency="monthly",
+            ),
+            TimeseriesInfo(
+                name="FedFunds",
+                symbol="FEDFUNDS",
+                description="Federal Funds Effective Rate",
+                frequency="monthly",
+            ),
         ],
     }
 )

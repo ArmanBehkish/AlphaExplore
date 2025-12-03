@@ -15,8 +15,6 @@ class DownloadConfig(BaseModel):
     start_date: Optional[str] = Field(None, description="Start date (YYYY-MM-DD)")
     end_date: Optional[str] = Field(None, description="End date (YYYY-MM-DD), defaults to today")
 
-    interval: str = Field("1d", description="Data interval (1h, 1d, 1wk, 1mo)")
-
     @field_validator("period")
     @classmethod
     def validate_period(cls, v: Optional[str]) -> Optional[str]:

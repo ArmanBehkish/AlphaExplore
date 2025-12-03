@@ -8,6 +8,7 @@ from typing import Optional
 import pandas as pd
 import yfinance as yf
 from dotenv import load_dotenv
+from fredapi import Fred
 
 from src.config.download import DownloadConfig
 from src.config.timeseries import TimeseriesInfo
@@ -38,7 +39,7 @@ def download_timeseries(
     Args:
         source_name: Source identifier (YF, FR)
         timeseries_info: Single or list of timeseries information
-        config: Download configuration (dates, interval)
+        config: Download configuration (dates)
         save_file: Whether to save to disk
 
     Returns:
@@ -85,12 +86,28 @@ def download_timeseries(
 
         return results if is_multiple else results[ts_list[0].name]
 
+    elif source_name == "FR":
+        symbols = [ts.symbol for ts in ts_list]
+        data_dict = _download_fr(symbols, start, end, source_config.fr_api_key)
+
+        results = {}
+        for ts_info in ts_list:
+            df = data_dict[ts_info.symbol]
+
+            if save_file:
+                filepath = _save_timeseries(df, ts_info.name, source_config.output_dir)
+                results[ts_info.name] = str(filepath)
+            else:
+                results[ts_info.name] = None
+
+        return results if is_multiple else results[ts_list[0].name]
+
     else:
         raise ValueError(f"Unsupported data source: {source_name}")
 
 
 def _download_yf(symbols: str | list[str], start: date, end: date) -> pd.DataFrame:
-    logger.info(f"Downloading Data...")
+    logger.info(f"Downloading Data from YF...")
 
     data = yf.download(symbols, start=start, end=end)
 
@@ -99,6 +116,35 @@ def _download_yf(symbols: str | list[str], start: date, end: date) -> pd.DataFra
 
     logger.info(f"Downloaded {len(data)} rows")
     return data
+
+
+def _download_fr(
+    symbols: str | list[str], start: date, end: date, api_key: str
+) -> dict[str, pd.DataFrame]:
+    if not api_key:
+        raise ValueError("FRED API key not found. Set FR_API_KEY in .env file")
+
+    logger.info(f"Downloading FRED data...")
+
+    fred = Fred(api_key=api_key)
+
+    if isinstance(symbols, str):
+        symbols = [symbols]
+
+    results = {}
+    for symbol in symbols:
+        try:
+            series_data = fred.get_series(symbol, observation_start=start, observation_end=end)
+            if series_data.empty:
+                raise ValueError(f"No data returned for {symbol}")
+            # Convert Series to DataFrame with symbol as column name
+            df = series_data.to_frame(name=symbol)
+            results[symbol] = df
+            logger.info(f"Downloaded {len(df)} rows for {symbol}")
+        except Exception as e:
+            raise ValueError(f"Failed to download {symbol} from FRED: {e}")
+
+    return results
 
 
 def _save_timeseries(data: pd.DataFrame, ts_name: str, output_dir: Path) -> Path:
